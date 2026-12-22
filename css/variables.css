@@ -1,0 +1,148 @@
+/* ==========================================================================
+   Smart Traffic Management System — Design Tokens & Base Styles
+   Dark Navy & Blue Academic Command-Center Theme
+   ========================================================================== */
+
+:root {
+  /* Surfaces */
+  --bg-app: #070d19;
+  --bg-sidebar: #0a1222;
+  --bg-surface: #0f1a2e;
+  --bg-surface-2: #14223b;
+  --bg-surface-3: #1a2c4b;
+  --bg-overlay: rgba(4, 9, 18, 0.78);
+
+  /* Borders */
+  --border-subtle: #1e3152;
+  --border-default: #263e66;
+  --border-accent: #3b82f6;
+
+  /* Text */
+  --text-primary: #eaf0fa;
+  --text-secondary: #9fb1cf;
+  --text-muted: #687e9e;
+
+  /* Brand & Accents */
+  --accent-blue: #3b82f6;
+  --accent-blue-hover: #2563eb;
+  --accent-blue-soft: rgba(59, 130, 246, 0.14);
+  --accent-cyan: #22d3ee;
+  --accent-cyan-soft: rgba(34, 211, 238, 0.12);
+
+  /* Semantic & Priority Colors */
+  --color-green: #10b981;
+  --color-green-soft: rgba(16, 185, 129, 0.15);
+  --color-yellow: #f59e0b;
+  --color-yellow-soft: rgba(245, 158, 11, 0.16);
+  --color-red: #ef4444;
+  --color-red-soft: rgba(239, 68, 68, 0.16);
+
+  /* Vehicle Category Colors */
+  --cat-ambulance: #ef4444;
+  --cat-fire: #f97316;
+  --cat-police: #38bdf8;
+  --cat-normal: #3b82f6;
+  --cat-bus: #14b8a6;
+  --cat-bike: #6366f1;
+  --cat-idle: #334155;
+
+  /* Typography */
+  --font-sans: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  --font-mono: 'Cascadia Code', 'SF Mono', 'Consolas', 'Courier New', monospace;
+
+  /* Layout */
+  --sidebar-width: 260px;
+  --topbar-height: 68px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 9999px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.5);
+
+  /* Transitions */
+  --transition-fast: 140ms ease;
+  --transition-normal: 220ms ease;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg-app);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, p, ul, ol, pre {
+  margin-top: 0;
+}
+
+code, pre, .mono {
+  font-family: var(--font-mono);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+a {
+  color: var(--accent-cyan);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-app);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #223659;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #304c7c;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Traffic Management System — Priority Scheduling</title>
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/simulation.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="7" y="2" width="10" height="20" rx="3"></rect>
+            <circle cx="12" cy="7" r="1.6" fill="#ef4444" stroke="none"></circle>
+            <circle cx="12" cy="12" r="1.6" fill="#f59e0b" stroke="none"></circle>
+            <circle cx="12" cy="17" r="1.6" fill="#10b981" stroke="none"></circle>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Smart Traffic OS</div>
+          <div class="brand-subtitle">Priority Scheduling Lab</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Operations</div>
+        <button class="nav-item active" data-page="dashboard" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
+          <span>Dashboard</span>
+        </button>
+
+        <button class="nav-item" data-page="add-vehicle" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8M8 12h8"></path></svg>
+          <span>Add Vehicle</span>
+          <span class="nav-badge" id="navTotalBadge">0</span>
+        </button>
+
+        <button class="nav-item" data-page="simulation" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
+          <span>Traffic Simulation</span>
+          <span class="nav-badge emergency" id="navEmergencyBadge">0</span>
+        </button>
+
+        <div class="nav-section-label">OS Scheduling</div>
+        <button class="nav-item" data-page="scheduling" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+          <span>Priority Scheduling</span>
+        </button>
+
+        <button class="nav-item" data-page="gantt" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h10M7 12h12M4 18h8"></path></svg>
+          <span>Gantt Chart</span>
+        </button>
+
+        <button class="nav-item" data-page="analysis" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+          <span>Performance Analysis</span>
+        </button>
+
+        <div class="nav-section-label">Documentation</div>
+        <button class="nav-item" data-page="about" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+          <span>About Project</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="algorithm-pill">
+          <span class="status-dot" id="sidebarStatusDot"></span>
+          <span>Mode: <strong>Non-Preemptive</strong></span>
+        </div>
+        <div class="sidebar-meta">Tie-breaker: FCFS · P1 highest → P4 lowest</div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+          </button>
+          <div class="page-heading">
+            <h1 id="topbarTitle">Dashboard</h1>
+            <p id="topbarSubtitle">Overview of intersection traffic queue and Priority Scheduling metrics</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="signal-chip" title="Current active traffic signal">
+            <span class="status-dot red" id="topbarSignalDot"></span>
+            <span class="hide-sm">Signal:</span>
+            <strong id="topbarSignalText">IDLE (All Red)</strong>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="btnGlobalReset" type="button" title="Reset simulation state and restore sample data">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+            <span class="btn-label-sm">Reset Sample</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="page-container">
+        <!-- ===============================================================
+             PAGE 1: DASHBOARD
+             =============================================================== -->
+        <section class="page-view active" id="page-dashboard">
+          <div id="dashboardEmergencyBanner"></div>
+
+          <!-- 6 Core KPI Cards -->
+          <div class="kpi-grid">
+            <div class="kpi-card accent-blue">
+              <div class="kpi-top">
+                <span class="kpi-label">Total Vehicles</span>
+                <span class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17H3v-5l2-5h14l2 5v5h-2"></path><circle cx="7.5" cy="17.5" r="2.5"></circle><circle cx="16.5" cy="17.5" r="2.5"></circle></svg></span>
+              </div>
+              <div class="kpi-value" id="kpiTotal">0</div>
+              <div class="kpi-foot" id="kpiTotalFoot">Registered in queue</div>
+            </div>
+
+            <div class="kpi-card accent-red">
+              <div class="kpi-top">
+                <span class="kpi-label">Emergency Vehicles</span>
+                <span class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></span>
+              </div>
+              <div class="kpi-value" id="kpiEmergency">0</div>
+              <div class="kpi-foot">Priority 1–3 units</div>
+            </div>
+
+            <div class="kpi-card accent-cyan">
+              <div class="kpi-top">
+                <span class="kpi-label">Normal Vehicles</span>
+                <span class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="6" rx="2"></rect><path d="M5 11l2-5h10l2 5"></path></svg></span>
+              </div>
+              <div class="kpi-value" id="kpiNormal">0</div>
+              <div class="kpi-foot">Priority 4 traffic</div>
+            </div>
+
+            <div class="kpi-card accent-green">
+              <div class="kpi-top">
+                <span class="kpi-label">Completed Vehicles</span>
+                <span class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg></span>
+              </div>
+              <div class="kpi-value" id="kpiCompleted">0</div>
+              <div class="kpi-foot" id="kpiCompletedFoot">Cleared in simulation</div>
+            </div>
+
+            <div class="kpi-card accent-amber">
+              <div class="kpi-top">
+                <span class="kpi-label">Avg Waiting Time</span>
+                <span class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 15"></polyline></svg></span>
+              </div>
+              <div class="kpi-value" id="kpiAvgWT">0.00</div>
+              <div class="kpi-foot" id="kpiAvgWTFoot">Time units (Priority)</div>
+            </div>
+
+            <div class="kpi-card accent-green">
+              <div class="kpi-top">
+                <span class="kpi-label">Active Signal</span>
+                <span class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="3"></rect><circle cx="12" cy="17" r="1.5" fill="currentColor"></circle></svg></span>
+              </div>
+              <div class="kpi-value sm" id="kpiSignal">All Red</div>
+              <div class="kpi-foot" id="kpiSignalFoot">Awaiting simulation</div>
+            </div>
+          </div>
+
+          <!-- Quick Action Bar -->
+          <div class="card" style="margin-bottom: 20px;">
+            <div class="card-body" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;">
+              <div>
+                <div style="font-weight: 600; color: var(--text-primary); margin-bottom: 2px;">Scheduled Execution Order</div>
+                <div class="sequence-chain" id="dashboardSequence" style="margin-top: 8px;"></div>
+              </div>
+              <div class="btn-group">
+                <button class="btn btn-primary" data-goto="simulation" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
+                  Run Simulation
+                </button>
+                <button class="btn btn-secondary" data-goto="add-vehicle" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"></path></svg>
+                  Add Vehicle
+                </button>
+                <button class="btn btn-secondary" data-goto="gantt" type="button">View Gantt Chart</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dashboard Lower Split -->
+          <div class="grid-asymmetric">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Priority Scheduling Queue</h2>
+                  <p class="card-subtitle">Execution order with automatic P1–P4 priority and FCFS tie-breaking</p>
+                </div>
+                <button class="btn btn-ghost btn-sm" data-goto="scheduling" type="button">Full Results →</button>
+              </div>
+              <div class="card-body flush">
+                <div class="table-wrapper">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>Vehicle ID</th>
+                        <th>Type</th>
+                        <th>Direction</th>
+                        <th>Priority</th>
+                        <th class="num">AT</th>
+                        <th class="num">BT</th>
+                        <th class="num">WT</th>
+                      </tr>
+                    </thead>
+                    <tbody id="dashboardQueueBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Priority vs FCFS Summary</h2>
+                  <p class="card-subtitle">Lower waiting time indicates faster intersection clearance</p>
+                </div>
+                <button class="btn btn-ghost btn-sm" data-goto="analysis" type="button">Analyze →</button>
+              </div>
+              <div class="card-body">
+                <div id="dashboardMiniChart" class="chart-box"></div>
+                <div id="dashboardComparisonSummary" style="margin-top: 12px;"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             PAGE 2: ADD VEHICLE
+             =============================================================== -->
+        <section class="page-view" id="page-add-vehicle">
+          <div class="grid-form">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title" id="vehicleFormTitle">Register New Vehicle</h2>
+                  <p class="card-subtitle">Priority is assigned automatically based on vehicle category</p>
+                </div>
+                <span class="badge badge-normal" id="formModeBadge">New Entry</span>
+              </div>
+              <div class="card-body">
+                <form id="vehicleForm" novalidate>
+                  <div class="form-grid">
+                    <div class="form-group">
+                      <label class="form-label" for="vId">
+                        Vehicle ID
+                        <span class="form-hint">Unique</span>
+                      </label>
+                      <input type="text" class="form-control mono" id="vId" placeholder="e.g., V6" maxlength="12" required />
+                      <div class="field-error" id="err-id"></div>
+                    </div>
+
+                    <div class="form-group">
+                      <label class="form-label" for="vDirection">Approach Direction</label>
+                      <select class="form-control" id="vDirection">
+                        <option value="North">North</option>
+                        <option value="East">East</option>
+                        <option value="South">South</option>
+                        <option value="West">West</option>
+                      </select>
+                      <div class="field-error" id="err-direction"></div>
+                    </div>
+
+                    <div class="form-group full">
+                      <label class="form-label" for="vCategory">Vehicle Category</label>
+                      <select class="form-control" id="vCategory">
+                        <option value="Ambulance">Ambulance (Priority 1 — Critical)</option>
+                        <option value="Fire Brigade">Fire Brigade (Priority 2 — High Emergency)</option>
+                        <option value="Police Vehicle">Police Vehicle (Priority 3 — Emergency)</option>
+                        <option value="Normal Car" selected>Normal Car (Priority 4 — Normal Traffic)</option>
+                        <option value="Bus">Bus (Priority 4 — Normal Traffic)</option>
+                        <option value="Bike">Bike (Priority 4 — Normal Traffic)</option>
+                      </select>
+                      <div class="field-error" id="err-category"></div>
+                    </div>
+
+                    <div class="form-group full">
+                      <label class="form-label" for="vName">
+                        Vehicle Name / Label
+                        <span class="form-hint">Editable</span>
+                      </label>
+                      <input type="text" class="form-control" id="vName" placeholder="e.g., City Ambulance" maxlength="40" />
+                      <div class="field-error" id="err-name"></div>
+                    </div>
+
+                    <div class="form-group">
+                      <label class="form-label" for="vArrival">
+                        Arrival Time (AT)
+                        <span class="form-hint">Integer ≥ 0</span>
+                      </label>
+                      <input type="number" class="form-control mono" id="vArrival" min="0" max="999" step="1" value="0" required />
+                      <div class="field-error" id="err-arrivalTime"></div>
+                    </div>
+
+                    <div class="form-group">
+                      <label class="form-label" for="vBurst">
+                        Burst Time (BT)
+                        <span class="form-hint">Crossing time ≥ 1</span>
+                      </label>
+                      <input type="number" class="form-control mono" id="vBurst" min="1" max="100" step="1" value="3" required />
+                      <div class="field-error" id="err-burstTime"></div>
+                    </div>
+
+                    <div class="form-group full">
+                      <label class="form-label" for="vPriorityDisplay">Auto-Assigned Priority Number</label>
+                      <div class="priority-preview-box">
+                        <div>
+                          <div style="font-size: 12px; color: var(--text-muted);">Lower number = higher priority</div>
+                          <div id="vPriorityText" style="font-weight: 700; font-size: 14px; margin-top: 2px;">Priority 4 — Normal Traffic</div>
+                        </div>
+                        <span class="badge badge-p4" id="vPriorityBadge">P4</span>
+                      </div>
+                      <input type="hidden" id="vPriorityDisplay" value="4" />
+                    </div>
+                  </div>
+
+                  <div class="btn-group" style="margin-top: 16px;">
+                    <button class="btn btn-primary" type="submit" id="btnSubmitVehicle" style="flex: 1;">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"></path></svg>
+                      Add to Queue
+                    </button>
+                    <button class="btn btn-secondary" type="button" id="btnCancelEdit" style="display: none;">Cancel</button>
+                  </div>
+                </form>
+
+                <hr style="border: none; border-top: 1px solid var(--border-subtle); margin: 18px 0;" />
+                <div style="font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 8px;">Automatic Priority Rules</div>
+                <div class="priority-rules-list">
+                  <div class="priority-rule"><span>Ambulance</span><span class="badge badge-p1">P1</span></div>
+                  <div class="priority-rule"><span>Fire Brigade</span><span class="badge badge-p2">P2</span></div>
+                  <div class="priority-rule"><span>Police Vehicle</span><span class="badge badge-p3">P3</span></div>
+                  <div class="priority-rule"><span>Car / Bus / Bike</span><span class="badge badge-p4">P4</span></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Registered Vehicles Table -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Registered Vehicle Queue</h2>
+                  <p class="card-subtitle">All vehicles currently scheduled by the Priority Scheduling Engine</p>
+                </div>
+                <div class="btn-group">
+                  <button class="btn btn-secondary btn-sm" id="btnLoadSample" type="button">Load Sample Data</button>
+                  <button class="btn btn-danger btn-sm" id="btnClearAll" type="button">Clear All</button>
+                </div>
+              </div>
+              <div class="card-body flush">
+                <div class="table-wrapper">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Vehicle ID</th>
+                        <th>Name / Type</th>
+                        <th>Category</th>
+                        <th>Direction</th>
+                        <th class="center">Priority</th>
+                        <th class="num">AT</th>
+                        <th class="num">BT</th>
+                        <th class="center">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="vehicleListBody"></tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="card-footer">
+                <span style="font-size: 12px; color: var(--text-muted);" id="vehicleListSummary">0 vehicles registered</span>
+                <button class="btn btn-primary btn-sm" data-goto="scheduling" type="button">View Scheduling Results →</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             PAGE 3: TRAFFIC SIMULATION
+             =============================================================== -->
+        <section class="page-view" id="page-simulation">
+          <div id="simEmergencyBanner"></div>
+
+          <div class="grid-sim">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">4-Way Intersection Simulation</h2>
+                  <p class="card-subtitle">Real-time signal control driven by Non-Preemptive Priority Scheduling</p>
+                </div>
+                <div class="sim-clock">
+                  <span>t =</span>
+                  <strong id="simClockValue">0.0</strong>
+                  <span>/ <span id="simClockTotal">0</span></span>
+                </div>
+              </div>
+
+              <div class="card-body">
+                <div class="intersection-stage">
+                  <svg id="intersectionSvg" class="intersection-svg" viewBox="0 0 600 600" role="img" aria-label="Interactive four-way traffic intersection simulation"></svg>
+                </div>
+                <div style="margin-top: 12px;">
+                  <div class="progress-track">
+                    <div class="progress-fill" id="simProgressFill" style="width: 0%;"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="sim-controls">
+                <div class="btn-group">
+                  <button class="btn btn-success" id="btnSimPlay" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
+                    <span id="btnSimPlayText">Play</span>
+                  </button>
+                  <button class="btn btn-secondary" id="btnSimStep" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19"></line></svg>
+                    Step
+                  </button>
+                  <button class="btn btn-secondary" id="btnSimReset" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+                    Reset
+                  </button>
+                </div>
+
+                <label class="speed-select">
+                  <span>Speed:</span>
+                  <select id="simSpeed">
+                    <option value="0.5">0.5×</option>
+                    <option value="1" selected>1×</option>
+                    <option value="2">2×</option>
+                    <option value="4">4×</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <!-- Right Telemetry Column -->
+            <div class="stack-gap">
+              <div class="card">
+                <div class="card-header">
+                  <h2 class="card-title">Signal Heads Status</h2>
+                </div>
+                <div class="card-body">
+                  <div class="dir-status-grid" id="dirStatusGrid"></div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h2 class="card-title">Live Crossing Telemetry</h2>
+                </div>
+                <div class="card-body" id="simTelemetryBody"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h2 class="card-title">Signal Controller Log</h2>
+                </div>
+                <div class="card-body">
+                  <div class="sim-log" id="simLogList"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             PAGE 4: PRIORITY SCHEDULING
+             =============================================================== -->
+        <section class="page-view" id="page-scheduling">
+          <div class="formula-strip">
+            <div class="formula-box">
+              <div class="label">Waiting Time (WT)</div>
+              <div class="expr">WT = Start Time − Arrival Time</div>
+            </div>
+            <div class="formula-box">
+              <div class="label">Turnaround Time (TAT)</div>
+              <div class="expr">TAT = Completion Time − Arrival Time</div>
+            </div>
+            <div class="formula-box">
+              <div class="label">Average Waiting Time</div>
+              <div class="expr">Avg WT = ΣWT / Total Vehicles</div>
+            </div>
+          </div>
+
+          <div class="kpi-grid-4">
+            <div class="kpi-card accent-amber">
+              <div class="kpi-top"><span class="kpi-label">Avg Waiting Time</span></div>
+              <div class="kpi-value" id="schedAvgWT">0.00</div>
+              <div class="kpi-foot" id="schedTotalWT">Total WT: 0</div>
+            </div>
+            <div class="kpi-card accent-cyan">
+              <div class="kpi-top"><span class="kpi-label">Avg Turnaround Time</span></div>
+              <div class="kpi-value" id="schedAvgTAT">0.00</div>
+              <div class="kpi-foot" id="schedTotalTAT">Total TAT: 0</div>
+            </div>
+            <div class="kpi-card accent-green">
+              <div class="kpi-top"><span class="kpi-label">Vehicles Processed</span></div>
+              <div class="kpi-value" id="schedProcessed">0</div>
+              <div class="kpi-foot" id="schedThroughput">Throughput: 0.00 v/unit</div>
+            </div>
+            <div class="kpi-card accent-blue">
+              <div class="kpi-top"><span class="kpi-label">Total Span / Idle</span></div>
+              <div class="kpi-value" id="schedSpan">0</div>
+              <div class="kpi-foot" id="schedIdle">Idle time: 0 units</div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom: 18px;">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Final Scheduling Sequence</h2>
+                <p class="card-subtitle">Execution order computed by Non-Preemptive Priority Scheduling (FCFS tie-breaker)</p>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="btnExportCSV" type="button">Export CSV</button>
+            </div>
+            <div class="card-body">
+              <div class="sequence-chain" id="schedSequenceChain"></div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom: 18px;">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Priority Scheduling Results Table</h2>
+                <p class="card-subtitle">Mathematically computed waiting and turnaround times for every vehicle</p>
+              </div>
+            </div>
+            <div class="card-body flush">
+              <div class="table-wrapper">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th class="center">Order</th>
+                      <th>Vehicle ID</th>
+                      <th>Vehicle Type</th>
+                      <th class="center">Priority</th>
+                      <th>Direction</th>
+                      <th class="num">Arrival Time</th>
+                      <th class="num">Burst Time</th>
+                      <th class="num">Start Time</th>
+                      <th class="num">Completion</th>
+                      <th class="num">Waiting Time</th>
+                      <th class="num">Turnaround Time</th>
+                    </tr>
+                  </thead>
+                  <tbody id="schedResultsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Step-by-Step Decision Trace</h2>
+                <p class="card-subtitle">Audit log showing ready queue selection and FCFS tie-breaking at each clock instant</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="trace-list" id="schedTraceList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             PAGE 5: GANTT CHART
+             =============================================================== -->
+        <section class="page-view" id="page-gantt">
+          <div class="card" style="margin-bottom: 18px;">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Priority Scheduling — Gantt Chart</h2>
+                <p class="card-subtitle">Proportional timeline of vehicle execution and signal idle intervals</p>
+              </div>
+              <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-secondary); cursor: pointer;">
+                <input type="checkbox" id="toggleCompareFCFS" checked />
+                Show FCFS Comparison Gantt
+              </label>
+            </div>
+            <div class="card-body">
+              <div class="gantt-legend" style="margin-bottom: 16px;">
+                <span class="legend-item"><span class="legend-swatch" style="background: #dc2626;"></span>Ambulance (P1 · Emergency)</span>
+                <span class="legend-item"><span class="legend-swatch" style="background: #ea580c;"></span>Fire Brigade (P2 · Emergency)</span>
+                <span class="legend-item"><span class="legend-swatch" style="background: #0284c7;"></span>Police Vehicle (P3 · Emergency)</span>
+                <span class="legend-item"><span class="legend-swatch" style="background: #2563eb;"></span>Normal Car (P4)</span>
+                <span class="legend-item"><span class="legend-swatch" style="background: #0d9488;"></span>Bus (P4)</span>
+                <span class="legend-item"><span class="legend-swatch" style="background: #4f46e5;"></span>Bike (P4)</span>
+                <span class="legend-item"><span class="legend-swatch idle"></span>Idle Time</span>
+              </div>
+
+              <div id="priorityGanttContainer"></div>
+              <div class="gantt-inspector" id="ganttInspector"></div>
+            </div>
+          </div>
+
+          <div class="card" id="fcfsGanttCard">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">FCFS Baseline — Gantt Chart</h2>
+                <p class="card-subtitle">Compare how emergency vehicles are delayed when arrival order ignores priority</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div id="fcfsGanttContainer"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             PAGE 6: PERFORMANCE ANALYSIS
+             =============================================================== -->
+        <section class="page-view" id="page-analysis">
+          <div id="analysisHeadlineBanner"></div>
+
+          <div class="card" style="margin-bottom: 20px;">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">FCFS vs Priority Scheduling — Quantitative Comparison</h2>
+                <p class="card-subtitle">Side-by-side performance metrics computed from the active vehicle queue</p>
+              </div>
+            </div>
+            <div class="card-body flush">
+              <div class="table-wrapper">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Metric</th>
+                      <th class="num">FCFS</th>
+                      <th class="num">Priority Scheduling</th>
+                      <th class="num">Difference / Gain</th>
+                    </tr>
+                  </thead>
+                  <tbody id="comparisonSummaryBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Average Metrics Comparison</h2>
+                  <p class="card-subtitle">Overall vs Emergency vs Normal waiting times</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <div id="chartMetricComparison" class="chart-box"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Per-Vehicle Waiting Time</h2>
+                  <p class="card-subtitle">Red bars highlight emergency vehicles prioritized by the scheduler</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <div id="chartVehicleComparison" class="chart-box"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom: 20px;">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Per-Vehicle Scheduling Breakdown</h2>
+                <p class="card-subtitle">FCFS vs Priority start, completion, waiting, and turnaround times</p>
+              </div>
+            </div>
+            <div class="card-body flush">
+              <div class="table-wrapper">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Type</th>
+                      <th class="center">Priority</th>
+                      <th class="num">FCFS WT</th>
+                      <th class="num">Priority WT</th>
+                      <th class="num">Δ WT</th>
+                      <th class="num">FCFS TAT</th>
+                      <th class="num">Priority TAT</th>
+                    </tr>
+                  </thead>
+                  <tbody id="comparisonVehicleBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Priority Level Distribution</h2>
+                  <p class="card-subtitle">Aggregated wait and turnaround statistics grouped by P1–P4</p>
+                </div>
+              </div>
+              <div class="card-body flush">
+                <div class="table-wrapper">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Priority Class</th>
+                        <th class="num">Vehicles</th>
+                        <th class="num">FCFS WT</th>
+                        <th class="num">Priority WT</th>
+                        <th class="num">FCFS TAT</th>
+                        <th class="num">Priority TAT</th>
+                      </tr>
+                    </thead>
+                    <tbody id="priorityBreakdownBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Analytical Insights</h2>
+                  <p class="card-subtitle">Dynamic explanation generated from current simulation results</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="insight-list" id="analysisInsights"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             PAGE 7: ABOUT PROJECT
+             =============================================================== -->
+        <section class="page-view" id="page-about">
+          <div class="grid-asymmetric">
+            <div class="stack-gap">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Project Overview</h2>
+                    <p class="card-subtitle">Operating Systems — CPU Scheduling Applied to Smart Traffic Control</p>
+                  </div>
+                </div>
+                <div class="card-body" style="color: var(--text-secondary); line-height: 1.65;">
+                  <p>
+                    The <strong style="color: var(--text-primary);">Smart Traffic Management System</strong> models a four-way urban traffic intersection as an Operating System CPU scheduler. Just as a CPU allocates execution time to competing processes, a traffic signal controller grants the green light to competing vehicles arriving from North, South, East, and West lanes.
+                  </p>
+                  <p style="margin-bottom: 0;">
+                    By applying <strong style="color: var(--text-primary);">Non-Preemptive Priority Scheduling</strong> with <strong style="color: var(--text-primary);">FCFS tie-breaking</strong>, life-critical emergency vehicles (Ambulance, Fire Brigade, Police) automatically bypass normal traffic queues, drastically reducing emergency response latency while keeping intersection crossings collision-free and atomic.
+                  </p>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h2 class="card-title">OS Concept → Traffic Domain Mapping</h2>
+                </div>
+                <div class="card-body flush">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Operating System Concept</th>
+                        <th>Traffic Management Equivalent</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>CPU / Processor</td><td>Intersection Center Zone (Active Green Signal)</td></tr>
+                      <tr><td>Process (Job)</td><td>Vehicle Waiting to Cross</td></tr>
+                      <tr><td>Arrival Time (AT)</td><td>Time Vehicle Reaches the Stop Line</td></tr>
+                      <tr><td>Burst Time (BT)</td><td>Time Required to Safely Clear the Intersection</td></tr>
+                      <tr><td>Priority Number</td><td>Emergency Urgency Level (P1 Highest → P4 Lowest)</td></tr>
+                      <tr><td>Ready Queue</td><td>Arrived Vehicles Waiting Across N / S / E / W Lanes</td></tr>
+                      <tr><td>Non-Preemptive Execution</td><td>Once Green, a Vehicle Completes Crossing Before Switching</td></tr>
+                      <tr><td>Context Switch</td><td>Yellow Signal Changeover Interval</td></tr>
+                      <tr><td>Starvation</td><td>Normal Cars Delayed by Continuous Emergency Traffic</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h2 class="card-title">Non-Preemptive Priority Scheduling Pseudocode</h2>
+                </div>
+                <div class="card-body">
+                  <pre class="code-block">function nonPreemptivePrioritySchedule(vehicles):
+    currentTime = 0
+    completed = {}
+    timeline = []
+
+    while |completed| &lt; |vehicles|:
+        readyQueue = [v in vehicles | v not in completed and v.AT &lt;= currentTime]
+
+        if readyQueue is empty:
+            nextArrival = min(v.AT for v in vehicles if v not in completed)
+            append IDLE(currentTime -> nextArrival) to timeline
+            currentTime = nextArrival
+            continue
+
+        // Lower priority number = higher priority; tie-break by FCFS (AT)
+        sort readyQueue by (v.priority ASC, v.AT ASC, v.orderIndex ASC)
+        chosen = readyQueue[0]
+
+        chosen.startTime      = currentTime
+        chosen.completionTime = currentTime + chosen.BT
+        chosen.waitingTime    = chosen.startTime - chosen.AT
+        chosen.turnaroundTime = chosen.completionTime - chosen.AT
+
+        mark chosen as completed
+        append chosen to timeline
+        currentTime = chosen.completionTime
+
+    return timeline, metrics</pre>
+                </div>
+              </div>
+            </div>
+
+            <div class="stack-gap">
+              <div class="card">
+                <div class="card-header">
+                  <h2 class="card-title">Priority Assignment Table</h2>
+                </div>
+                <div class="card-body flush">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Priority</th>
+                        <th>Vehicle Category</th>
+                        <th>Class</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr><td><span class="badge badge-p1">P1</span></td><td>Ambulance</td><td><span class="badge badge-emergency">Emergency</span></td></tr>
+                      <tr><td><span class="badge badge-p2">P2</span></td><td>Fire Brigade</td><td><span class="badge badge-emergency">Emergency</span></td></tr>
+                      <tr><td><span class="badge badge-p3">P3</span></td><td>Police Vehicle</td><td><span class="badge badge-emergency">Emergency</span></td></tr>
+                      <tr><td><span class="badge badge-p4">P4</span></td><td>Normal Car, Bus, Bike</td><td><span class="badge badge-normal">Normal</span></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h2 class="card-title">Complexity &amp; Trade-offs</h2>
+                </div>
+                <div class="card-body" style="color: var(--text-secondary); font-size: 13px; line-height: 1.6;">
+                  <p><strong style="color: var(--text-primary);">Time Complexity:</strong> <code>O(n²)</code> with linear ready-queue scan (used here for transparent step-by-step tracing); optimizable to <code>O(n log n)</code> using a binary min-heap.</p>
+                  <p><strong style="color: var(--text-primary);">Space Complexity:</strong> <code>O(n)</code> to store vehicle records, execution timeline, and decision trace.</p>
+                  <p><strong style="color: var(--text-primary);">Key Advantage:</strong> Dramatically reduces waiting time for critical emergency vehicles compared to pure FCFS.</p>
+                  <p style="margin-bottom: 0;"><strong style="color: var(--text-primary);">Limitation &amp; Future Scope:</strong> Indefinite blocking (starvation) can affect low-priority traffic under sustained emergencies. Future enhancements include <strong>Aging</strong> (gradually boosting priority of waiting P4 vehicles), <strong>Preemptive Signal Override</strong>, and real-time IoT/CCTV queue detection.</p>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h2 class="card-title">Viva Quick-Reference FAQ</h2>
+                </div>
+                <div class="card-body">
+                  <div class="accordion" id="vivaAccordion">
+                    <div class="accordion-item open">
+                      <button class="accordion-trigger" type="button">
+                        Why is Non-Preemptive scheduling used for traffic?
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                      </button>
+                      <div class="accordion-content">
+                        A vehicle that has already entered the intersection cannot safely reverse or stop mid-junction. Therefore, once a vehicle gets green, it completes its crossing (burst time) before the signal switches to a higher-priority waiting vehicle.
+                      </div>
+                    </div>
+                    <div class="accordion-item">
+                      <button class="accordion-trigger" type="button">
+                        How are ties resolved when two vehicles share a priority?
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                      </button>
+                      <div class="accordion-content">
+                        Ties are broken using <strong>FCFS (First Come First Served)</strong> — the vehicle with the smaller Arrival Time goes first. If Arrival Time is also identical, registration order is used.
+                      </div>
+                    </div>
+                    <div class="accordion-item">
+                      <button class="accordion-trigger" type="button">
+                        Why does V1 (Normal Car) run before V2 (Ambulance)?
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                      </button>
+                      <div class="accordion-content">
+                        At <code>t = 0</code>, only V1 has arrived; V2 (Ambulance) arrives at <code>t = 1</code>. Because scheduling is non-preemptive, V1 crosses during <code>0 → 4</code>. At <code>t = 4</code>, V2, V3, V4, and V5 are all waiting, so priority order selects V2 → V4 → V5 → V3.
+                      </div>
+                    </div>
+                    <div class="accordion-item">
+                      <button class="accordion-trigger" type="button">
+                        How can starvation of normal traffic be prevented?
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                      </button>
+                      <div class="accordion-content">
+                        Using the OS technique called <strong>Aging</strong>: after a vehicle waits beyond a threshold (e.g., 10 time units), its effective priority is periodically promoted until it is served.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="confirmModalTitle">Confirm Action</h3>
+        <button class="btn btn-ghost btn-icon" id="confirmModalClose" type="button" aria-label="Close modal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="confirmModalMessage">Are you sure?</div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary btn-sm" id="confirmModalCancel" type="button">Cancel</button>
+        <button class="btn btn-danger btn-sm" id="confirmModalOk" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- Modular JavaScript Source Files -->
+  <script src="js/data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/scheduler.js"></script>
+  <script src="js/gantt.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/simulation.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
