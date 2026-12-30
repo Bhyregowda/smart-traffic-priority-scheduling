@@ -127,3 +127,12 @@ Screenshots captured from the running application are stored in [`screenshots/`]
 - `screenshots/simulation.png` — Live 4-way intersection simulation with emergency vehicle priority
 - `screenshots/gantt.png` — Priority Scheduling & FCFS comparison Gantt charts
 - `screenshots/analysis.png` — FCFS vs Priority Performance Analysis charts & tables
+
+---
+
+## Educational Demo Video (MP4)
+
+A narrated 1280×720 `.mp4` demonstration video titled **"Emergency Task Scheduling Using Binary Heap and Heap Sort"** (4m 50s) is included inside [`video-project/`](video-project/):
+- **Video File:** `video-project/Emergency-Task-Scheduling-Binary-Heap-and-Heap-Sort.mp4`
+- **Standalone Player:** `video-project/index.html` (with chapter jump buttons for all 9 sections)
+- **Embedded in App:** Also playable right from the **About Project** page in `index.html`.

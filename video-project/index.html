@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo Video — Emergency Task Scheduling Using Binary Heap &amp; Heap Sort</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px 20px 48px;
+      background: #070d19;
+      color: #eaf0fa;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    h1 { margin: 0; font-size: 22px; letter-spacing: -0.015em; }
+    p { margin: 4px 0 0; font-size: 13px; color: #94a8c7; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border-radius: 8px;
+      border: 1px solid #2b4a7a;
+      background: #14223b;
+      color: #eaf0fa;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn:hover { background: #1d3154; }
+    .btn-primary { background: #3b82f6; border-color: #3b82f6; color: #fff; }
+    .btn-primary:hover { background: #2563eb; }
+    .player-card {
+      background: #0f1a2e;
+      border: 1px solid #1e3152;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+    }
+    video { width: 100%; display: block; background: #040912; }
+    .chapters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 14px 18px;
+      border-top: 1px solid #1e3152;
+      background: #0a1222;
+    }
+    .chapters button {
+      padding: 6px 11px;
+      border-radius: 6px;
+      border: 1px solid #263e66;
+      background: #14223b;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chapters button:hover { border-color: #3b82f6; color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Emergency Task Scheduling Using Binary Heap &amp; Heap Sort</h1>
+        <p>Educational Demonstration Video · 1280×720 MP4 · 4m 50s · Input: [45, 20, 35, 10, 15, 30, 50]</p>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <a class="btn" href="../index.html">← Back to App</a>
+        <a class="btn btn-primary" href="Emergency-Task-Scheduling-Binary-Heap-and-Heap-Sort.mp4" download>Download MP4</a>
+      </div>
+    </header>
+
+    <div class="player-card">
+      <video id="vid" controls preload="metadata">
+        <source src="Emergency-Task-Scheduling-Binary-Heap-and-Heap-Sort.mp4" type="video/mp4" />
+      </video>
+      <div class="chapters">
+        <button data-t="0">1. Introduction (0:00)</button>
+        <button data-t="28.2">2. Input Values (0:28)</button>
+        <button data-t="50.1">3. Heap Insertion (0:50)</button>
+        <button data-t="120.1">4. Max Heap (2:00)</button>
+        <button data-t="128.3">5. Delete Root (2:08)</button>
+        <button data-t="156.3">6. Build Max Heap (2:36)</button>
+        <button data-t="191.6">7. Heap Sort (3:12)</button>
+        <button data-t="266.3">8. Final Output (4:26)</button>
+        <button data-t="277.8">9. Conclusion (4:38)</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    const v = document.getElementById('vid');
+    document.querySelectorAll('[data-t]').forEach((b) => {
+      b.addEventListener('click', () => {
+        v.currentTime = Number(b.getAttribute('data-t'));
+        v.play().catch(() => {});
+      });
+    });
+  </script>
+</body>
+</html>

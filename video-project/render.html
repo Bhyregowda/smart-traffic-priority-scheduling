@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Emergency Task Scheduling Using Binary Heap &amp; Heap Sort</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1280px;
+      height: 720px;
+      overflow: hidden;
+      background: #070e1d;
+      color: #eef4fc;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+    .stage {
+      width: 1280px;
+      height: 720px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(37, 99, 235, 0.16), transparent 40%),
+        radial-gradient(circle at 88% 85%, rgba(14, 165, 233, 0.12), transparent 42%),
+        #070e1d;
+    }
+    /* Subtle grid */
+    .stage::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(30, 49, 82, 0.2) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(30, 49, 82, 0.2) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: relative;
+      z-index: 2;
+      height: 54px;
+      padding: 0 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(56, 91, 148, 0.35);
+      background: rgba(9, 17, 33, 0.85);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #cbd5e1;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.8);
+    }
+    .section-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #93c5fd;
+    }
+    .badge {
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.18);
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      color: #dbeafe;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Progress bar at very top of content */
+    .progress-bar {
+      position: relative;
+      z-index: 2;
+      height: 4px;
+      width: 100%;
+      background: rgba(30, 49, 82, 0.6);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #3b82f6, #22d3ee);
+    }
+
+    /* Main Content Area */
+    .content {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      padding: 20px 36px 14px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .slide-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      min-height: 58px;
+    }
+    .slide-title {
+      font-size: 29px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #f8fafc;
+      line-height: 1.15;
+    }
+    .slide-subtitle {
+      font-size: 15px;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+    .formula-chip {
+      padding: 7px 14px;
+      border-radius: 8px;
+      background: rgba(15, 26, 46, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      font-family: 'Cascadia Code', Consolas, monospace;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #67e8f9;
+      white-space: nowrap;
+    }
+
+    /* Dual Panel: Tree (left) + Array / Info (right) */
+    .heap-workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 710px 1fr;
+      gap: 22px;
+      min-height: 0;
+    }
+    .panel {
+      background: rgba(12, 22, 40, 0.9);
+      border: 1px solid #1e355c;
+      border-radius: 16px;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+    .panel-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #7da0d0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .status-pill {
+      font-size: 12px;
+      font-family: 'Cascadia Code', Consolas, monospace;
+      text-transform: none;
+      letter-spacing: 0;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.16);
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      color: #bfdbfe;
+    }
+    .status-pill.swap {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: rgba(248, 113, 113, 0.65);
+      color: #fecaca;
+    }
+    .status-pill.good {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(52, 211, 153, 0.55);
+      color: #a7f3d0;
+    }
+
+    #treeSvg {
+      width: 100%;
+      height: 365px;
+      display: block;
+    }
+
+    /* Array panel */
+    .array-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+      justify-content: center;
+    }
+    .array-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 6px 0;
+    }
+    .arr-cell-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      position: relative;
+      width: 56px;
+    }
+    .arr-idx {
+      font-family: 'Cascadia Code', Consolas, monospace;
+      font-size: 12px;
+      color: #64748b;
+      font-weight: 700;
+    }
+    .arr-cell {
+      width: 56px;
+      height: 58px;
+      border-radius: 10px;
+      background: #14233d;
+      border: 2px solid #2b4a7a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Cascadia Code', Consolas, monospace;
+      font-size: 22px;
+      font-weight: 800;
+      color: #f1f5f9;
+      position: relative;
+    }
+    .arr-cell.empty {
+      background: rgba(15, 23, 42, 0.45);
+      border-style: dashed;
+      border-color: #24385c;
+      color: #334155;
+    }
+    .arr-cell.root {
+      background: linear-gradient(145deg, #1d4ed8, #1e3a8a);
+      border-color: #60a5fa;
+      box-shadow: 0 0 18px rgba(59, 130, 246, 0.45);
+    }
+    .arr-cell.insert {
+      background: linear-gradient(145deg, #0284c7, #0c4a6e);
+      border-color: #38bdf8;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
+    }
+    .arr-cell.compare {
+      background: linear-gradient(145deg, #b45309, #78350f);
+      border-color: #fbbf24;
+    }
+    .arr-cell.swap {
+      background: linear-gradient(145deg, #dc2626, #7f1d1d);
+      border-color: #f87171;
+      box-shadow: 0 0 20px rgba(239, 68, 68, 0.55);
+    }
+    .arr-cell.active {
+      background: linear-gradient(145deg, #0284c7, #1d4ed8);
+      border-color: #67e8f9;
+    }
+    .arr-cell.sorted {
+      background: linear-gradient(145deg, #059669, #065f46);
+      border-color: #34d399;
+      color: #ecfdf5;
+    }
+
+    .arr-divider {
+      width: 3px;
+      height: 76px;
+      background: #34d399;
+      border-radius: 2px;
+      margin: 0 2px;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #1e3152;
+      font-size: 12px;
+      color: #94a3b8;
+      justify-content: center;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+    }
+    .deleted-pill {
+      position: absolute;
+      top: 14px;
+      right: 18px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(239, 68, 68, 0.22);
+      border: 1.5px solid #f87171;
+      color: #fecaca;
+      font-family: 'Cascadia Code', Consolas, monospace;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* Info Box below array */
+    .array-meta {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #081223;
+      border: 1px solid #1e3152;
+      font-size: 13.5px;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+    .array-meta strong { color: #67e8f9; font-family: 'Cascadia Code', Consolas, monospace; }
+
+    /* Non-heap full slides */
+    .hero-slide {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 40px;
+    }
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      color: #fca5a5;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 22px;
+    }
+    .hero-title {
+      font-size: 46px;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      max-width: 960px;
+      color: #ffffff;
+      margin-bottom: 16px;
+    }
+    .hero-sub {
+      font-size: 20px;
+      color: #93c5fd;
+      max-width: 760px;
+      margin-bottom: 30px;
+    }
+    .preview-strip {
+      display: flex;
+      gap: 12px;
+      padding: 14px 24px;
+      border-radius: 14px;
+      background: rgba(12, 22, 40, 0.9);
+      border: 1px solid #264170;
+    }
+    .preview-chip {
+      width: 58px;
+      height: 58px;
+      border-radius: 10px;
+      background: #14233d;
+      border: 2px solid #3b82f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Cascadia Code', Consolas, monospace;
+      font-size: 22px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+    .preview-chip.max {
+      background: linear-gradient(145deg, #dc2626, #991b1b);
+      border-color: #fca5a5;
+      box-shadow: 0 0 22px rgba(239, 68, 68, 0.45);
+    }
+
+    /* Intro cards */
+    .cards-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      width: 100%;
+      margin-top: 24px;
+    }
+    .info-card {
+      background: rgba(12, 22, 40, 0.92);
+      border: 1px solid #213a63;
+      border-radius: 16px;
+      padding: 26px 20px;
+      text-align: left;
+      position: relative;
+      overflow: hidden;
+    }
+    .info-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 5px;
+      background: var(--c, #3b82f6);
+    }
+    .info-card .p-tag {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid var(--c, #3b82f6);
+      color: #f8fafc;
+      font-family: 'Cascadia Code', Consolas, monospace;
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+    .info-card h3 {
+      font-size: 20px;
+      margin-bottom: 8px;
+      color: #f8fafc;
+    }
+    .info-card p {
+      font-size: 14.5px;
+      color: #94a3b8;
+      line-height: 1.5;
+    }
+
+    /* Concept bullets */
+    .concept-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 28px;
+      width: 100%;
+      align-items: center;
+      flex: 1;
+    }
+    .bullet-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .bullet-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 22px;
+      border-radius: 14px;
+      background: rgba(12, 22, 40, 0.9);
+      border: 1px solid #213a63;
+      border-left: 4px solid #3b82f6;
+      font-size: 18px;
+      color: #e2e8f0;
+      text-align: left;
+    }
+    .bullet-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #1d4ed8;
+      color: #fff;
+      font-weight: 800;
+      font-family: 'Cascadia Code', Consolas, monospace;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Conclusion table */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      width: 100%;
+      margin-top: 22px;
+    }
+    .metric-card {
+      background: rgba(12, 22, 40, 0.92);
+      border: 1px solid #254170;
+      border-radius: 14px;
+      padding: 20px 14px;
+      text-align: center;
+    }
+    .metric-card .time {
+      font-family: 'Cascadia Code', Consolas, monospace;
+      font-size: 26px;
+      font-weight: 800;
+      color: #34d399;
+      margin: 8px 0;
+    }
+    .metric-card .op {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #f1f5f9;
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .metric-card .desc {
+      font-size: 12.5px;
+      color: #94a3b8;
+      line-height: 1.4;
+    }
+
+    /* Final sorted output */
+    .final-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      width: 100%;
+      margin-top: 10px;
+    }
+    .final-row {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+    .final-cell {
+      width: 96px;
+      height: 96px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #059669, #065f46);
+      border: 3px solid #6ee7b7;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Cascadia Code', Consolas, monospace;
+      font-size: 36px;
+      font-weight: 800;
+      color: #ffffff;
+      box-shadow: 0 10px 26px rgba(16, 185, 129, 0.3);
+    }
+    .final-cell span {
+      font-size: 12px;
+      color: #a7f3d0;
+      margin-top: 2px;
+    }
+    .orig-cell {
+      width: 68px;
+      height: 52px;
+      border-radius: 10px;
+      background: #14233d;
+      border: 1.5px solid #334e7d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Cascadia Code', Consolas, monospace;
+      font-size: 20px;
+      font-weight: 700;
+      color: #94a3b8;
+    }
+
+    /* Bottom Subtitle Bar */
+    .caption-bar {
+      position: relative;
+      z-index: 2;
+      height: 82px;
+      padding: 0 56px;
+      background: rgba(5, 10, 22, 0.94);
+      border-top: 1px solid rgba(56, 91, 148, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .caption-text {
+      font-size: 19px;
+      font-weight: 500;
+      line-height: 1.4;
+      color: #f1f5f9;
+      max-width: 1120px;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>Emergency Task Scheduling · Binary Heap &amp; Heap Sort</span>
+      </div>
+      <div class="section-pill">
+        <span id="sectionLabel">1. Introduction</span>
+        <span class="badge" id="stepBadge">Overview</span>
+      </div>
+    </header>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+    <main class="content" id="contentRoot"></main>
+
+    <footer class="caption-bar">
+      <div class="caption-text" id="captionText"></div>
+    </footer>
+  </div>
+
+  <script src="storyboard.js"></script>
+  <script>
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+
+    // Tree layout positions for 7-node complete binary tree inside 670x365 SVG
+    const NODE_POS = [
+      { x: 335, y: 66 },  // 0 root
+      { x: 175, y: 178 }, // 1 left
+      { x: 495, y: 178 }, // 2 right
+      { x: 92,  y: 292 }, // 3
+      { x: 258, y: 292 }, // 4
+      { x: 412, y: 292 }, // 5
+      { x: 578, y: 292 }, // 6
+    ];
+
+    const COLORS = {
+      normal:  { fill: '#14233d', stroke: '#3b82f6', text: '#f8fafc' },
+      root:    { fill: '#1d4ed8', stroke: '#93c5fd', text: '#ffffff' },
+      insert:  { fill: '#0284c7', stroke: '#7dd3fc', text: '#ffffff' },
+      compare: { fill: '#b45309', stroke: '#fde68a', text: '#ffffff' },
+      swap:    { fill: '#dc2626', stroke: '#fecaca', text: '#ffffff' },
+      active:  { fill: '#0369a1', stroke: '#67e8f9', text: '#ffffff' },
+      sorted:  { fill: '#059669', stroke: '#6ee7b7', text: '#ecfdf5' },
+    };
+
+    function el(tag, attrs, parent) {
+      const n = document.createElementNS(SVG_NS, tag);
+      if (attrs) {
+        for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+      }
+      if (parent) parent.appendChild(n);
+      return n;
+    }
+
+    function easeInOut(t) {
+      return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    }
+
+    function lerp(a, b, t) {
+      return a + (b - a) * t;
+    }
+
+    /**
+     * Renders any beat at normalized progress `p` in [0, 1].
+     * Called directly by the headless frame renderer for deterministic, crisp animation!
+     */
+    window.renderFrame = function (beatIndex, p, globalProgress) {
+      const beat = window.STORYBOARD.BEATS[beatIndex];
+      document.getElementById('sectionLabel').textContent = beat.section;
+      document.getElementById('stepBadge').textContent = beat.badge;
+      document.getElementById('progressFill').style.width = `${(globalProgress * 100).toFixed(2)}%`;
+      document.getElementById('captionText').textContent = beat.narration;
+
+      const root = document.getElementById('contentRoot');
+
+      if (beat.mode === 'title') {
+        const appear = Math.min(1, p * 2.5);
+        root.innerHTML = `
+          <div class="hero-slide" style="opacity: ${easeInOut(appear)};">
+            <div class="hero-kicker">Emergency Priority Queue · Project Demo</div>
+            <div class="hero-title">${beat.title}</div>
+            <div class="hero-sub">${beat.subtitle}</div>
+            <div class="preview-strip">
+              ${beat.inputPreview.map((v) => `
+                <div class="preview-chip ${v === 50 ? 'max' : ''}">${v}</div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (beat.mode === 'intro_cards') {
+        root.innerHTML = `
+          <div class="slide-header">
+            <div>
+              <div class="slide-title">${beat.title}</div>
+              <div class="slide-subtitle">Higher numerical value means higher emergency priority</div>
+            </div>
+          </div>
+          <div class="cards-4">
+            ${beat.cards.map((c, idx) => {
+              const alpha = Math.max(0, Math.min(1, (p * 3.2) - idx * 0.35));
+              const dy = (1 - easeInOut(alpha)) * 22;
+              return `
+                <div class="info-card" style="--c: ${c.color}; opacity: ${alpha}; transform: translateY(${dy}px);">
+                  <span class="p-tag">${c.priority}</span>
+                  <h3>${c.label}</h3>
+                  <p>${c.desc}</p>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div class="array-meta" style="margin-top: 26px; text-align: center; font-size: 16px;">
+            Goal: Always dispatch the task with the <strong>MAXIMUM</strong> priority value first — not just the oldest arrival!
+          </div>
+        `;
+        return;
+      }
+
+      if (beat.mode === 'intro_concept') {
+        root.innerHTML = `
+          <div class="slide-header">
+            <div>
+              <div class="slide-title">${beat.title}</div>
+              <div class="slide-subtitle">Key properties of a Binary Max Heap</div>
+            </div>
+          </div>
+          <div class="concept-grid">
+            <div class="bullet-list">
+              ${beat.points.map((pt, idx) => {
+                const alpha = Math.max(0, Math.min(1, (p * 3.5) - idx * 0.35));
+                return `
+                  <div class="bullet-item" style="opacity: ${alpha}; transform: translateX(${(1 - easeInOut(alpha)) * -18}px);">
+                    <span class="bullet-num">${idx + 1}</span>
+                    <span>${pt}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            <div class="panel" style="align-items: center; justify-content: center; padding: 24px;">
+              <div class="panel-label" style="width: 100%;"><span>Sample Max Heap Structure</span></div>
+              <svg id="miniConceptSvg" viewBox="0 0 360 230" width="360" height="230"></svg>
+            </div>
+          </div>
+        `;
+        const ms = document.getElementById('miniConceptSvg');
+        const pts = [{ x: 180, y: 44 }, { x: 96, y: 126 }, { x: 264, y: 126 }, { x: 54, y: 202 }, { x: 138, y: 202 }];
+        [[0,1],[0,2],[1,3],[1,4]].forEach(([a,b]) => el('line',{x1:pts[a].x,y1:pts[a].y,x2:pts[b].x,y2:pts[b].y,stroke:'#3b5b94','stroke-width':3},ms));
+        ['50','35','45','10','20'].forEach((v,i) => {
+          el('circle',{cx:pts[i].x,cy:pts[i].y,r:24,fill:i===0?'#dc2626':'#14233d',stroke:i===0?'#fecaca':'#60a5fa','stroke-width':3},ms);
+          const t = el('text',{x:pts[i].x,y:pts[i].y+7,'text-anchor':'middle',fill:'#fff','font-size':17,'font-weight':800,'font-family':'Cascadia Code, Consolas, monospace'},ms);
+          t.textContent = v;
+        });
+        return;
+      }
+
+      if (beat.mode === 'final') {
+        root.innerHTML = `
+          <div class="hero-slide">
+            <div class="hero-kicker" style="background: rgba(16,185,129,0.2); border-color: #34d399; color: #a7f3d0;">Heap Sort Complete</div>
+            <div class="hero-title" style="font-size: 40px; margin-bottom: 10px;">${beat.title}</div>
+            <div class="hero-sub" style="margin-bottom: 24px;">${beat.subtitle}</div>
+            <div class="final-box">
+              <div style="font-size: 13px; color: #64748b; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700;">Original Unsorted Input</div>
+              <div class="final-row">
+                ${beat.original.map((v) => `<div class="orig-cell">${v}</div>`).join('')}
+              </div>
+              <div style="font-size: 28px; color: #38bdf8;">↓</div>
+              <div style="font-size: 14px; color: #34d399; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700;">Sorted Output Array</div>
+              <div class="final-row">
+                ${beat.array.map((v, idx) => {
+                  const alpha = Math.max(0, Math.min(1, p * 4 - idx * 0.25));
+                  const scale = 0.78 + 0.22 * easeInOut(alpha);
+                  return `<div class="final-cell" style="opacity: ${alpha}; transform: scale(${scale});">${v}<span>idx ${idx}</span></div>`;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (beat.mode === 'conclusion') {
+        root.innerHTML = `
+          <div class="slide-header" style="justify-content: center; text-align: center;">
+            <div>
+              <div class="slide-title" style="font-size: 36px;">${beat.title}</div>
+              <div class="slide-subtitle" style="font-size: 17px; color: #93c5fd;">${beat.subtitle}</div>
+            </div>
+          </div>
+          <div class="metrics-grid">
+            ${beat.metrics.map((m, idx) => {
+              const alpha = Math.max(0, Math.min(1, p * 3.5 - idx * 0.25));
+              return `
+                <div class="metric-card" style="opacity: ${alpha}; transform: translateY(${(1 - easeInOut(alpha)) * 18}px);">
+                  <div class="op">${m.op}</div>
+                  <div class="time">${m.time}</div>
+                  <div class="desc">${m.desc}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div class="array-meta" style="margin-top: 28px; text-align: center; font-size: 17px; padding: 18px 24px;">
+            Real-World Applications: <strong>Ambulance Dispatch</strong> · <strong>Fire Response</strong> · <strong>Hospital Triage</strong> · <strong>OS CPU Priority Schedulers</strong>
+          </div>
+        `;
+        return;
+      }
+
+      /* ===================== HEAP DUAL VIEW (TREE + ARRAY) ===================== */
+      const hasSwap = Array.isArray(beat.swap) && Array.isArray(beat.afterArray);
+      // Animation phases inside a swap beat:
+      //   0.00–0.28: highlight pair clearly
+      //   0.28–0.74: smooth animated swap movement
+      //   0.74–1.00: settled swapped state
+      const swapT = hasSwap ? easeInOut(Math.max(0, Math.min(1, (p - 0.28) / 0.46))) : 0;
+      const settled = hasSwap && p >= 0.74;
+
+      const displayArray = settled ? beat.afterArray : beat.array;
+      const displayHeapSize = settled && beat.afterHeapSize !== undefined ? beat.afterHeapSize : beat.heapSize;
+      const displaySortedFrom = settled && beat.afterSortedFrom !== undefined ? beat.afterSortedFrom : beat.sortedFrom;
+      const statusCls = hasSwap && !settled ? 'swap' : (beat.badge.includes('Valid') || beat.badge.includes('Restored') || settled ? 'good' : '');
+
+      root.innerHTML = `
+        <div class="slide-header">
+          <div>
+            <div class="slide-title">${beat.title}</div>
+            <div class="slide-subtitle">${beat.subtitle || ''}</div>
+          </div>
+          ${beat.formulaTag ? `<div class="formula-chip">${beat.formulaTag}</div>` : ''}
+        </div>
+        <div class="heap-workspace">
+          <div class="panel">
+            <div class="panel-label">
+              <span>Binary Heap Tree View</span>
+              <span class="status-pill ${statusCls}">${settled && beat.afterSortedFrom !== undefined && beat.afterSortedFrom < beat.sortedFrom ? 'Locked & Updated' : beat.statusTag || ''}</span>
+            </div>
+            ${beat.deletedBadge ? `<div class="deleted-pill">${beat.deletedBadge}</div>` : ''}
+            <svg id="treeSvg" viewBox="0 0 670 365"></svg>
+          </div>
+
+          <div class="panel">
+            <div class="panel-label">
+              <span>Array Representation (0..6)</span>
+              <span class="status-pill">Heap Size = ${displayHeapSize}</span>
+            </div>
+            <div class="array-grid">
+              <div class="array-row" id="arrayRow"></div>
+              <div class="array-meta">
+                <div><strong>Array:</strong> [ ${displayArray.join(', ')} ]</div>
+                ${displaySortedFrom < displayArray.length
+                  ? `<div style="margin-top:4px; color:#6ee7b7;"><strong>Sorted End:</strong> [ ${displayArray.slice(displaySortedFrom).join(', ')} ]</div>`
+                  : `<div style="margin-top:4px; color:#94a3b8;">Root index <strong>0</strong> holds <strong>${displayArray[0] ?? '—'}</strong></div>`
+                }
+              </div>
+              <div class="legend-row">
+                <span class="legend-item"><span class="swatch" style="background:#1d4ed8;"></span>Root / Max</span>
+                <span class="legend-item"><span class="swatch" style="background:#b45309;"></span>Compare</span>
+                <span class="legend-item"><span class="swatch" style="background:#dc2626;"></span>Swap</span>
+                <span class="legend-item"><span class="swatch" style="background:#059669;"></span>Sorted</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Render SVG Tree
+      const svg = document.getElementById('treeSvg');
+      const totalSlots = Math.max(beat.array.length, beat.heapSize);
+
+      // Draw edges first
+      for (let i = 0; i < totalSlots; i++) {
+        const left = 2 * i + 1;
+        const right = 2 * i + 2;
+        [left, right].forEach((child) => {
+          if (child < totalSlots) {
+            const isChildSorted = child >= displaySortedFrom;
+            const edgeActive = beat.showChildArrows && beat.showChildArrows.includes(i);
+            el('line', {
+              x1: NODE_POS[i].x,
+              y1: NODE_POS[i].y,
+              x2: NODE_POS[child].x,
+              y2: NODE_POS[child].y,
+              stroke: edgeActive ? '#fbbf24' : (isChildSorted ? '#1e4d3b' : '#2d4975'),
+              'stroke-width': edgeActive ? 4.5 : 3,
+              'stroke-dasharray': isChildSorted ? '6 5' : '',
+            }, svg);
+          }
+        });
+      }
+
+      // Draw animated arc arrow when swapping
+      if (hasSwap && p >= 0.12 && p < 0.85) {
+        const [a, b] = beat.swap;
+        const pa = NODE_POS[a];
+        const pb = NODE_POS[b];
+        const mx = (pa.x + pb.x) / 2;
+        const my = (pa.y + pb.y) / 2 - 42;
+        el('path', {
+          d: `M ${pa.x} ${pa.y} Q ${mx} ${my} ${pb.x} ${pb.y}`,
+          fill: 'none',
+          stroke: '#f87171',
+          'stroke-width': 2.5,
+          'stroke-dasharray': '7 6',
+          opacity: 0.75,
+        }, svg);
+      }
+
+      // Draw nodes (swapping nodes drawn last so they fly above static nodes)
+      const order = [];
+      for (let i = 0; i < totalSlots; i++) order.push(i);
+      if (hasSwap) {
+        const [a, b] = beat.swap;
+        order.sort((x, y) => ((x === a || x === b) ? 1 : 0) - ((y === a || y === b) ? 1 : 0));
+      }
+
+      order.forEach((i) => {
+        let x = NODE_POS[i].x;
+        let y = NODE_POS[i].y;
+        let val = beat.array[i];
+        let stateKey = 'normal';
+
+        if (i >= displaySortedFrom) {
+          stateKey = 'sorted';
+        } else if (beat.highlights && beat.highlights[i]) {
+          stateKey = beat.highlights[i];
+        }
+
+        // Handle entry bounce for newly inserted node
+        let scale = 1;
+        if (beat.newNodeIdx === i && p < 0.45) {
+          scale = 0.2 + 0.8 * easeInOut(p / 0.45);
+        }
+
+        if (hasSwap) {
+          const [a, b] = beat.swap;
+          if (i === a) {
+            x = lerp(NODE_POS[a].x, NODE_POS[b].x, swapT);
+            y = lerp(NODE_POS[a].y, NODE_POS[b].y, swapT) - Math.sin(swapT * Math.PI) * 24;
+            if (settled) {
+              val = beat.afterArray[a];
+              x = NODE_POS[a].x;
+              y = NODE_POS[a].y;
+              stateKey = a >= displaySortedFrom ? 'sorted' : 'root';
+            }
+          } else if (i === b) {
+            x = lerp(NODE_POS[b].x, NODE_POS[a].x, swapT);
+            y = lerp(NODE_POS[b].y, NODE_POS[a].y, swapT) + Math.sin(swapT * Math.PI) * 24;
+            if (settled) {
+              val = beat.afterArray[b];
+              x = NODE_POS[b].x;
+              y = NODE_POS[b].y;
+              stateKey = b >= displaySortedFrom ? 'sorted' : 'normal';
+            }
+          }
+        }
+
+        const c = COLORS[stateKey] || COLORS.normal;
+        const g = el('g', { transform: `translate(${x}, ${y}) scale(${scale})` }, svg);
+
+        // Glow ring for swap / root / insert
+        if (stateKey === 'swap' || stateKey === 'root' || stateKey === 'insert') {
+          el('circle', { cx: 0, cy: 0, r: 40, fill: 'none', stroke: c.stroke, 'stroke-width': 2.5, opacity: 0.4 }, g);
+        }
+
+        el('circle', { cx: 0, cy: 0, r: 33, fill: c.fill, stroke: c.stroke, 'stroke-width': 3.5 }, g);
+        const txt = el('text', {
+          x: 0, y: 7,
+          'text-anchor': 'middle',
+          fill: c.text,
+          'font-size': 24,
+          'font-weight': 800,
+          'font-family': 'Cascadia Code, Consolas, monospace',
+        }, g);
+        txt.textContent = String(val);
+
+        // Index pill underneath node
+        el('rect', { x: -21, y: 37, width: 42, height: 18, rx: 9, fill: '#081223', stroke: '#2c4a7c', 'stroke-width': 1 }, g);
+        const idxTxt = el('text', {
+          x: 0, y: 50,
+          'text-anchor': 'middle',
+          fill: '#93c5fd',
+          'font-size': 11,
+          'font-weight': 700,
+          'font-family': 'Cascadia Code, Consolas, monospace',
+        }, g);
+        idxTxt.textContent = `idx ${i}`;
+      });
+
+      // Render Array Cells Row (always 7 slots shown for stable alignment)
+      const arrayRow = document.getElementById('arrayRow');
+      const slotsCount = 7;
+      for (let i = 0; i < slotsCount; i++) {
+        if (i === displaySortedFrom && displaySortedFrom > 0 && displaySortedFrom < slotsCount) {
+          const div = document.createElement('div');
+          div.className = 'arr-divider';
+          arrayRow.appendChild(div);
+        }
+        const wrap = document.createElement('div');
+        wrap.className = 'arr-cell-wrap';
+
+        const cell = document.createElement('div');
+        if (i >= displayArray.length) {
+          cell.className = 'arr-cell empty';
+          cell.textContent = '—';
+        } else {
+          let cls = '';
+          if (i >= displaySortedFrom) cls = 'sorted';
+          else if (hasSwap && (i === beat.swap[0] || i === beat.swap[1]) && !settled) cls = 'swap';
+          else if (beat.highlights && beat.highlights[i] && !settled) cls = beat.highlights[i];
+          else if (i === 0 && displayHeapSize > 0) cls = 'root';
+
+          cell.className = `arr-cell ${cls}`;
+          cell.textContent = String(displayArray[i]);
+          if (hasSwap && !settled && (i === beat.swap[0] || i === beat.swap[1])) {
+            const lift = Math.sin(swapT * Math.PI) * -14;
+            cell.style.transform = `translateY(${lift}px)`;
+          }
+        }
+
+        const idxLbl = document.createElement('div');
+        idxLbl.className = 'arr-idx';
+        idxLbl.textContent = `[${i}]`;
+
+        wrap.appendChild(cell);
+        wrap.appendChild(idxLbl);
+        arrayRow.appendChild(wrap);
+      }
+    };
+
+    // Initial preview frame
+    window.renderFrame(0, 0.5, 0);
+  </script>
+</body>
+</html>

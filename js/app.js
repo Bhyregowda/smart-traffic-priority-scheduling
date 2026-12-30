@@ -454,6 +454,15 @@
         item.classList.toggle('open');
       });
     });
+
+    const video = document.getElementById('demoVideoPlayer');
+    document.querySelectorAll('#demoChapterButtons [data-seek]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!video) return;
+        video.currentTime = Number(btn.getAttribute('data-seek')) || 0;
+        video.play().catch(() => {});
+      });
+    });
   }
 
   function openConfirm(title, message, onConfirm, okLabel) {
